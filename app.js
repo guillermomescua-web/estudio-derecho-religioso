@@ -24,7 +24,7 @@
     const total = state.correct + state.wrong; $('stat-rate').textContent = total ? `${Math.round(state.correct / total * 100)} %` : '—';
     $('stat-pending').textContent = Math.max(0, questions.length - Object.keys(state.seen).filter(id => byId.has(id)).length);
     $('error-count').textContent = errors.length; $('start-review').disabled = !errors.length;
-    const inScope = q => q.partial === $('partial').value && (sourceSelect.value === 'all' || q.source === sourceSelect.value);
+    const inScope = q => q.partial === $('partial').value && (sourceSelect.value === 'all' || q.source === sourceSelect.value) && (!$('unseen').checked || !state.seen[q.id]);
     const available = questions.filter(inScope).length;
     $('availability').textContent = `${available} preguntas disponibles · ${questions.filter(q => inScope(q) && !validAnswer(q)).length} pendientes de revisión de respuesta`;
     $('start').disabled = !available;
@@ -35,7 +35,7 @@
     previous = {ids: list.map(q => q.id), mode, correction}; show('quiz'); render();
   }
   function start() {
-    let list = questions.filter(q => q.partial === $('partial').value && (sourceSelect.value === 'all' || q.source === sourceSelect.value));
+    let list = questions.filter(q => q.partial === $('partial').value && (sourceSelect.value === 'all' || q.source === sourceSelect.value) && (!$('unseen').checked || !state.seen[q.id]));
     if ($('random').checked) list = shuffled(list);
     if ($('count').value !== 'all') list = list.slice(0, Number($('count').value));
     begin(list, 'exam', $('correction').value);
@@ -68,7 +68,7 @@
       const letter = document.createElement('span'); letter.className = 'option-letter'; letter.textContent = (typeof option === 'object' && option.label) || String.fromCharCode(65 + i);
       const text = document.createElement('span'); text.textContent = optText(option); button.append(letter, text);
       button.disabled = session.reviewResults || (session.correction === 'immediate' && selected !== undefined);
-      button.addEventListener('click', () => { session.answers[q.id] = i; if (session.correction === 'immediate') grade(q, i); render(); }); options.append(button);
+      button.addEventListener('click', () => { session.answers[q.id] = i; state.seen[q.id] = true; save(); if (session.correction === 'immediate') grade(q, i); render(); }); options.append(button);
     });
     const feedback = $('feedback'); feedback.hidden = !revealed && !(session.reviewResults && selected === undefined); feedback.className = 'feedback';
     if (revealed) {
@@ -92,7 +92,7 @@
     $('result-note').textContent = 'Las preguntas sin responder o pendientes de revisión no cuentan para la nota.';
     show('results'); updateHome();
   }
-  $('source').addEventListener('change', updateHome); $('partial').addEventListener('change', updateHome); $('start').addEventListener('click', start);
+  $('source').addEventListener('change', updateHome); $('partial').addEventListener('change', updateHome); $('unseen').addEventListener('change', updateHome); $('start').addEventListener('click', start);
   $('start-review').addEventListener('click', () => begin(shuffled(Object.keys(state.errors).map(id => byId.get(id)).filter(q => q && q.partial === $('partial').value && (sourceSelect.value === 'all' || q.source === sourceSelect.value))), 'review', $('correction').value));
   $('next').addEventListener('click', () => { if (session.index < session.list.length - 1) { session.index++; render(); } else finish(); });
   $('finish-early').addEventListener('click', finish);
