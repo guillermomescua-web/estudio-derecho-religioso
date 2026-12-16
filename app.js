@@ -2,7 +2,8 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const revisions = window.SECOND_REVIEW;
-  if (!revisions || !window.QUESTION_DATA) {
+  const updated = window.UPDATED_REVIEW;
+  if (!revisions || !updated || !window.QUESTION_DATA) {
     $('data-error').hidden = false;
     $('data-error').textContent = 'No se ha podido cargar el banco revisado. Recarga la página para continuar.';
     $('start').disabled = $('start-review').disabled = true;
@@ -12,6 +13,9 @@
     const patch = revisions[original.id];
     if (!patch) return original;
     const q = {...original, ...patch, partial: 'second'};
+    if (q.answer === null && Object.hasOwn(updated, original.id)) {
+      Object.assign(q, updated[original.id], {updated: true});
+    }
     q.review = q.answer === null;
     return q;
   });
@@ -43,9 +47,10 @@
   const scoped = q => q.partial === partial &&
     (topic === 'all' || q.topic === Number(topic)) &&
     (sourceSelect.value === 'all' || q.source === sourceSelect.value);
-  const reviewList = () => questions.filter(q => scoped(q) && state.errors[q.id] && validAnswer(q));
-  const examList = () => questions.filter(q => scoped(q) && (!$('unseen').checked || !state.seen[q.id]) &&
-    (partial === 'first' || $('pool').value === 'all' || validAnswer(q) === ($('pool').value === 'exam')));
+  const inBank = q => partial === 'first' || $('pool').value === 'all' ||
+    Boolean(q.updated) === ($('pool').value === 'review');
+  const reviewList = () => questions.filter(q => scoped(q) && inBank(q) && state.errors[q.id] && validAnswer(q));
+  const examList = () => questions.filter(q => scoped(q) && inBank(q) && (!$('unseen').checked || !state.seen[q.id]));
   function updateHome() {
     const second = partial === 'second';
     $('topics').hidden = $('second-controls').hidden = !second;
@@ -57,8 +62,13 @@
     $('heading').textContent = second ? 'Segundo parcial' : 'Primer parcial';
     $('semester').textContent = (second ? 'Temas 5 a 8' : 'Temas 1 a 4') + ' · ' + group.length + ' preguntas';
     $('intro').textContent = second
-      ? 'Elige un tema o mezcla los cuatro. ' + group.filter(validAnswer).length + ' preguntas puntúan. Las demás se pueden practicar sin nota. Revisión de diciembre de 2026.'
+      ? 'El banco habitual tiene 171 preguntas. Las 34 que estaban en revisión ahora puntúan y se pueden practicar por separado.'
       : 'Practica con las preguntas de los temas 1 a 4 y repasa los errores de este parcial.';
+    $('adapted-link').hidden = !second || $('pool').value === 'review';
+    $('bank-note').hidden = !second || $('pool').value !== 'review';
+    $('review-note').textContent = second
+      ? 'El repaso respeta el banco, el tema y el PDF elegidos.'
+      : 'El repaso respeta el PDF elegido. Las preguntas ambiguas no puntúan ni generan errores.';
     for (const b of topics) {
       b.setAttribute('aria-pressed',String(b.dataset.topic === topic));
       const pool = group.filter(q => b.dataset.topic === 'all' || q.topic === Number(b.dataset.topic));
@@ -82,18 +92,28 @@
     const list = examList();
     const available = list.length;
     const ungraded = list.filter(q => !validAnswer(q)).length;
-    $('availability').textContent = available ? available + ' disponibles · ' + (available - ungraded) + ' puntuables · ' + ungraded + ' sin nota' : 'No hay preguntas para esta combinación. Cambia el filtro o el documento.';
+    $('availability').textContent = available && second ? available + ' disponibles · ' + (available === 1 ? '1 puntuable' : available + ' puntuables') : available ? available + ' disponibles · ' + (available - ungraded) + ' puntuables · ' + ungraded + ' sin nota' : 'No hay preguntas para esta combinación. Cambia el filtro o el documento.';
     $('start').disabled = !available;
   }
   function navigate() {
     partial = location.hash === '#primero' ? 'first' : 'second';
     topic = 'all';
     sourceSelect.value = 'all';
-    $('pool').value = 'exam';
+    $('pool').value = location.hash === '#actualizadas' ? 'review' : 'exam';
     $('unseen').checked = false;
     updateHome(); show('home');
   }
   window.addEventListener('hashchange', navigate);
+  $('adapted-link').onclick = e => {
+    e.preventDefault();
+    $('pool').value = 'review';
+    changeBank();
+    $('pool').focus();
+  };
+  function changeBank() {
+    history.replaceState(null, '', $('pool').value === 'review' ? '#actualizadas' : '#segundo');
+    updateHome();
+  }
   $('brand').onclick = e => { e.preventDefault(); updateHome(); show('home'); };
   topics.forEach(button => button.onclick = () => {
     topic = button.dataset.topic; updateHome();
@@ -129,9 +149,8 @@
     $('progress-text').textContent = `${Math.round((session.index + 1) / session.list.length * 100)} %`;
     $('progress-fill').style.width = `${(session.index + 1) / session.list.length * 100}%`;
     $('side-progress').textContent = `${Object.keys(session.answers).length} de ${session.list.length} respondidas`;
-    $('question-source').textContent = q.source + (q.page ? ` · PÁGINA ${q.page}` : '');
-    // El propio documento incluye dos pistas. Solo se descubren con la corrección.
-    $('question-text').textContent = !revealed && q.id === 'pdf1-017' ? q.question.split(' (Es solo')[0] : q.question;
+    $('question-source').textContent = (q.updated ? 'Adaptada de ' : '') + q.source + (q.page ? ` · PÁGINA ${q.page}` : '');
+    $('question-text').textContent = q.question;
     $('explanation').replaceChildren();
     $('feedback').textContent = '';
     const options = $('options'); options.replaceChildren();
@@ -140,7 +159,7 @@
       if (selected === i) button.classList.add('selected');
       if (revealed && validAnswer(q)) { if (i === q.answer) button.classList.add('correct'); else if (i === selected) button.classList.add('incorrect'); }
       const letter = document.createElement('span'); letter.className = 'option-letter'; letter.textContent = (typeof option === 'object' && option.label) || String.fromCharCode(65 + i);
-      const text = document.createElement('span'); text.textContent = !revealed && q.id === 'pdf3-227' && i === 2 ? optText(option).split(' (el TC')[0] : optText(option); button.append(letter, text);
+      const text = document.createElement('span'); text.textContent = optText(option); button.append(letter, text);
       button.disabled = session.reviewResults || (session.correction === 'immediate' && selected !== undefined);
       button.addEventListener('click', () => { session.answers[q.id] = i; state.seen[q.id] = true; save(); if (session.correction === 'immediate') grade(q, i); render(); }); options.append(button);
     });
@@ -153,7 +172,7 @@
       else if (selected === q.answer) feedback.textContent = 'Respuesta correcta.';
       else { feedback.textContent = 'Respuesta incorrecta. La opción correcta aparece indicada arriba.'; feedback.classList.add('wrong'); }
     }
-    if (revealed && validAnswer(q) && Object.hasOwn(revisions[q.id] || {},'answer')) feedback.textContent += ' Clave revisada. Consulta la fuente en la explicación.';
+    if (revealed && !q.updated && validAnswer(q) && Object.hasOwn(revisions[q.id] || {},'answer')) feedback.textContent += ' Clave revisada. Consulta la fuente en la explicación.';
     if (session.reviewResults && selected === undefined) feedback.textContent = 'Pregunta sin responder. La solución permanece oculta.';
     $('explanation').hidden = true; $('explain').hidden = !revealed;
     $('next').disabled = !session.reviewResults && selected === undefined;
@@ -167,10 +186,10 @@
     for (const q of session.list) { const a = session.answers[q.id]; if (a === undefined || !validAnswer(q)) pending++; else if (a === q.answer) correct++; else wrong++; }
     $('result-correct').textContent = correct; $('result-wrong').textContent = wrong; $('result-pending').textContent = pending;
     const scored = correct + wrong; $('result-summary').textContent = scored ? `Has acertado ${correct} de ${scored} preguntas corregibles. Nota: ${(correct / scored * 10).toFixed(1).replace('.', ',')} / 10.` : 'No hay respuestas corregibles en este test.';
-    $('result-note').textContent = 'Las preguntas sin responder o pendientes de revisión no cuentan para la nota.';
+    $('result-note').textContent = partial === 'second' ? 'Las preguntas sin responder no cuentan para la nota.' : 'Las preguntas sin responder o pendientes de revisión no cuentan para la nota.';
     show('results'); updateHome();
   }
-  $('source').addEventListener('change', updateHome); $('pool').addEventListener('change', updateHome); $('unseen').addEventListener('change', updateHome); $('start').addEventListener('click', start);
+  $('source').addEventListener('change', updateHome); $('pool').addEventListener('change', changeBank); $('unseen').addEventListener('change', updateHome); $('start').addEventListener('click', start);
   $('start-review').addEventListener('click', () => begin(shuffled(reviewList()), 'review', $('correction').value));
   $('next').addEventListener('click', () => { if (session.index < session.list.length - 1) { session.index++; render(); } else finish(); });
   $('finish-early').addEventListener('click', finish);
