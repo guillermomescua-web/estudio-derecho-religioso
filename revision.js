@@ -46,10 +46,10 @@ window.SECOND_REVIEW = {
   },
   "pdf1-008": {
     "topic": 8,
-    "answer": 3,
+    "answer": 1,
     "explanation": {
-      "text": "La formación específica admite postgrado o máster. No es obligatorio un único postgrado para todos los maestros. También se exige la idoneidad o certificación equivalente y la propuesta se renueva automáticamente cada año. Ninguna de las tres afirmaciones concretas es válida.",
-      "citation": "Apuntes, págs. 78–79. RD 696/2007, art. 3. LOE, DA 3.ª. CGERE, requisitos de profesorado, pág. 17. Orden CNU/1364/2023."
+      "text": "La clave es que ya son maestros. Para quienes tienen Magisterio o el grado de Maestro de Infantil o Primaria, los apuntes indican el posgrado en Enseñanza Religiosa Evangélica. La oferta general de máster y posgrado distingue perfiles de acceso. También se exige acreditar la idoneidad o certificación equivalente y la propuesta docente se renueva automáticamente cada año.",
+      "citation": "Apuntes, págs. 78–79, apartado 2. CSEE, Postgrado en Formación Teológica para la Enseñanza Religiosa Evangélica, requisitos de acceso 2026–2027. RD 696/2007, art. 3. LOE, DA 3.ª.2."
     }
   },
   "pdf1-009": {
@@ -170,10 +170,10 @@ window.SECOND_REVIEW = {
   },
   "pdf2-018": {
     "topic": 8,
-    "answer": 3,
+    "answer": 1,
     "explanation": {
-      "text": "La formación específica admite postgrado o máster. No es obligatorio un único postgrado para todos los maestros. También se exige la idoneidad o certificación equivalente y la propuesta se renueva automáticamente cada año. Ninguna de las tres afirmaciones concretas es válida.",
-      "citation": "Apuntes, págs. 78–79. RD 696/2007, art. 3. LOE, DA 3.ª. CGERE, requisitos de profesorado, pág. 17. Orden CNU/1364/2023."
+      "text": "La clave es que ya son maestros. Para quienes tienen Magisterio o el grado de Maestro de Infantil o Primaria, los apuntes indican el posgrado en Enseñanza Religiosa Evangélica. La oferta general de máster y posgrado distingue perfiles de acceso. También se exige acreditar la idoneidad o certificación equivalente y la propuesta docente se renueva automáticamente cada año.",
+      "citation": "Apuntes, págs. 78–79, apartado 2. CSEE, Postgrado en Formación Teológica para la Enseñanza Religiosa Evangélica, requisitos de acceso 2026–2027. RD 696/2007, art. 3. LOE, DA 3.ª.2."
     }
   },
   "pdf2-019": {
