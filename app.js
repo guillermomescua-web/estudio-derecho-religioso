@@ -34,6 +34,7 @@
   }
   const save = () => { try { localStorage.setItem(key, JSON.stringify(state)); } catch (_) { $('data-error').hidden = false; $('data-error').textContent = 'No se ha podido guardar el progreso en este navegador.'; } };
   const validAnswer = q => !q.review && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length;
+  const accepts = (q, i) => q.acceptedAnswers ? q.acceptedAnswers.includes(i) : i === q.answer;
   const optText = o => typeof o === 'string' ? o : String(o.text ?? '');
   const sourceSelect = $('source');
   [...new Set(questions.map(q => q.source))].forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sourceSelect.append(o); });
@@ -141,7 +142,7 @@
     if (session.graded[q.id] || selected === undefined) return;
     state.seen[q.id] = true;
     if (validAnswer(q)) {
-      const correct = selected === q.answer;
+      const correct = accepts(q, selected);
       const stats = state.history[q.id] ||= {correct:0,wrong:0};
       stats[correct ? 'correct' : 'wrong']++;
       if (correct) { state.correct++; delete state.errors[q.id]; }
@@ -165,7 +166,7 @@
     q.options.forEach((option, i) => {
       const button = document.createElement('button'); button.type = 'button'; button.className = 'option';
       if (selected === i) button.classList.add('selected');
-      if (revealed && validAnswer(q)) { if (i === q.answer) button.classList.add('correct'); else if (i === selected) button.classList.add('incorrect'); }
+      if (revealed && validAnswer(q)) { if (accepts(q, i)) button.classList.add('correct'); else if (i === selected) button.classList.add('incorrect'); }
       const letter = document.createElement('span'); letter.className = 'option-letter'; letter.textContent = (typeof option === 'object' && option.label) || String.fromCharCode(65 + i);
       const text = document.createElement('span'); text.textContent = optText(option); button.append(letter, text);
       button.disabled = session.reviewResults || (session.correction === 'immediate' && selected !== undefined);
@@ -177,7 +178,8 @@
         feedback.classList.add('pending');
         feedback.textContent = q.topic ? 'Sin nota. Abre la explicación para consultar el motivo y la fuente.' : q.reviewReason || 'Pendiente de revisión. No afecta a tu nota.';
       }
-      else if (selected === q.answer) feedback.textContent = 'Respuesta correcta.';
+      else if (q.acceptedAnswers) feedback.textContent = (accepts(q, selected) ? 'Respuesta correcta.' : 'Respuesta incorrecta.') + ' Se admiten tanto la C como la D.';
+      else if (accepts(q, selected)) feedback.textContent = 'Respuesta correcta.';
       else { feedback.textContent = 'Respuesta incorrecta. La opción correcta aparece indicada arriba.'; feedback.classList.add('wrong'); }
     }
     if (revealed && !q.updated && validAnswer(q) && Object.hasOwn(revisions[q.id] || {},'answer')) feedback.textContent += ' Clave revisada. Consulta la fuente en la explicación.';
@@ -191,7 +193,7 @@
     if (session.reviewResults) { show('results'); return; }
     for (const q of session.list) if (Object.hasOwn(session.answers, q.id)) grade(q, session.answers[q.id]);
     let correct = 0, wrong = 0, pending = 0;
-    for (const q of session.list) { const a = session.answers[q.id]; if (a === undefined || !validAnswer(q)) pending++; else if (a === q.answer) correct++; else wrong++; }
+    for (const q of session.list) { const a = session.answers[q.id]; if (a === undefined || !validAnswer(q)) pending++; else if (accepts(q, a)) correct++; else wrong++; }
     $('result-correct').textContent = correct; $('result-wrong').textContent = wrong; $('result-pending').textContent = pending;
     const scored = correct + wrong; $('result-summary').textContent = scored ? `Has acertado ${correct} de ${scored} preguntas corregibles. Nota: ${(correct / scored * 10).toFixed(1).replace('.', ',')} / 10.` : 'No hay respuestas corregibles en este test.';
     $('result-note').textContent = partial === 'second' ? 'Las preguntas sin responder no cuentan para la nota.' : 'Las preguntas sin responder o pendientes de revisión no cuentan para la nota.';

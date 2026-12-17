@@ -1192,9 +1192,10 @@ window.SECOND_REVIEW = {
     }
   },
   "pdf4-056": {
+    "acceptedAnswers": [2, 3],
     "topic": 7,
     "explanation": {
-      "text": "Las confesiones actúan a través de ministros u otras personas designadas. Los fieles son los titulares originarios y la Administración facilita el ejercicio del derecho.",
+      "text": "La C identifica directamente a las confesiones religiosas como titulares instrumentales. También se admite la D porque menciona una vía de actuación sin afirmar que sea exclusiva. Las confesiones pueden actuar mediante sus ministros de culto u otro personal religioso que designen. Los fieles son los titulares originarios y la Administración facilita el ejercicio del derecho.",
       "citation": "Apuntes, págs. 65–66. Titulares de la asistencia religiosa."
     }
   },
