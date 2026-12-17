@@ -1,6 +1,6 @@
 // Tema, enunciado, respuesta y tres distractores, fundamento, fuente.
 // Las seis primeras filas adaptan las preguntas 28, 38, 29, 30, 8 y 14.
-const bank = `
+const original = `
 5|En España, ¿qué profesionales sanitarios pueden objetar a la prestación de ayuda para morir según la LO 3/2021?|Los directamente implicados en la prestación|Todos los adscritos al centro que recibe la petición|Los que forman parte de la dirección, por razón del cargo|Solo los médicos responsables de tramitar la solicitud|La ley atiende a la implicación directa, no al cargo o a la pertenencia al centro.|LO 3/2021, art. 16
 6|¿Qué se exige para el pleno reconocimiento de los efectos civiles del matrimonio canónico válidamente celebrado?|La inscripción en el Registro Civil|El asiento en el archivo parroquial|Una nueva celebración ante el alcalde|La homologación judicial del acta eclesiástica|La celebración produce efectos civiles y la inscripción permite su pleno reconocimiento.|Código Civil, art. 61
 6|En el régimen del art. 60.2 del Código Civil, ¿ante quién manifiestan el consentimiento los contrayentes de una confesión de notorio arraigo?|Un ministro de culto acreditado y dos testigos mayores de edad|Un ministro de culto y un testigo mayor de edad|Dos testigos mayores de edad sin ministro de culto|Un ministro de culto sin testigos si hay expediente previo|El expediente previo no sustituye la presencia del ministro acreditado y los dos testigos adultos.|Código Civil, art. 60.2
@@ -30,8 +30,16 @@ const bank = `
 8|Una convocatoria de ESO compara expedientes académicos para seleccionar candidatos. ¿Qué sucede con la nota de Religión?|Se excluye del cómputo competitivo|Se computa con la mitad de su valor|Solo se computa para desempatar|Se sustituye por la nota de Valores|Que la materia sea evaluable no implica que su nota cuente cuando los expedientes entran en concurrencia.|RD 217/2022, DA 1.ª
 `.trim().split('\n').map(row=>row.split('|'));
 
-const key='religioso-examen25-v1',view=document.querySelector('#view');
-let s=JSON.parse(localStorage.getItem(key)||'null');
+const view=document.querySelector('#view');
+let key,bank,s,model;
+function selectModel(m){
+ model=m;bank=m===1?original:modelos[m-2];
+ key='religioso-examen25-v1'+(m===1?'':'-'+m);
+ s=JSON.parse(localStorage.getItem(key)||'null');
+ document.querySelector('#models').innerHTML=[1,2,3,4,5].map(x=>'<button aria-pressed="'+(x===m)+'" onclick="selectModel('+x+')">Examen '+x+'</button>').join('');
+ localStorage.setItem('religioso-modelo',m);render()
+}
+function score(h,n){return (Math.max(0,4*h-n)*10/75).toFixed(2).replace('.',',')}
 function mix(a){
  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a
@@ -42,13 +50,14 @@ function start(){
  let pool=bank.map((r,i)=>i).filter(i=>i>=6&&bank[i][0]===t);
  ids.push(...mix(pool).slice(0,6+Number(t===extra)-ids.filter(i=>bank[i][0]===t).length))
  }
+ if(model!==1)ids=bank.map((_,i)=>i);
  s={ids:mix(ids),orders:ids.map(()=>mix([2,3,4,5])),a:{},i:0,done:false};render()
 }
 function render(){
- if(!s){view.innerHTML='<section class="card"><p class="eyebrow">SEGUNDO PARCIAL · TEMAS 5–8</p><h1>Examen</h1><p>25 preguntas de respuesta única. Seis adaptaciones del banco y 19 preguntas nuevas en orden aleatorio.</p><p>Puedes volver atrás y cambiar tus respuestas. Cada acierto suma 0,4 puntos. Los errores y las preguntas en blanco no restan. Verás las soluciones al entregar.</p><button class="primary" onclick="start()">Comenzar examen</button><p class="muted">Se guarda en este navegador, aparte de tus estadísticas habituales.</p></section>';return}
+ if(!s){view.innerHTML='<section class="card"><p class="eyebrow">SEGUNDO PARCIAL · TEMAS 5–8</p><h1>Examen '+model+'</h1><p>25 preguntas de respuesta única. Casos y preguntas de teoría en orden aleatorio.</p><p>Puedes volver atrás y cambiar tus respuestas. Cada acierto suma 0,4 puntos. Se descuenta un tercio de acierto por fallo. Verás las soluciones al entregar.</p><button class="primary" onclick="start()">Comenzar examen</button><p class="muted">Se guarda en este navegador, aparte de tus estadísticas habituales.</p></section>';return}
  localStorage.setItem(key,JSON.stringify(s));
  const i=s.i,q=bank[s.ids[i]],n=Object.keys(s.a).length,hits=Object.values(s.a).filter(x=>x===2).length;
- view.innerHTML=(s.done?'<section class="card"><p class="eyebrow">NOTA FINAL</p><h1>'+(hits*.4).toFixed(1).replace('.',',')+' / 10</h1><p>'+hits+' aciertos · '+(n-hits)+' fallos · '+(25-n)+' en blanco</p><div class="actions"><button class="primary" onclick="start()">Nuevo examen</button><button class="secondary" onclick="s.a={};s.i=0;s.done=false;render()">Repetir examen</button></div></section>':'<strong>'+n+' de 25 respondidas</strong>')+
+ view.innerHTML=(s.done?'<section class="card"><p class="eyebrow">NOTA FINAL</p><h1>'+score(hits,n)+' / 10</h1><p>'+hits+' aciertos · '+(n-hits)+' fallos · '+(25-n)+' en blanco</p><div class="actions"><button class="primary" onclick="start()">Volver a mezclar</button><button class="secondary" onclick="s.a={};s.i=0;s.done=false;render()">Repetir examen</button></div></section>':'<strong>'+n+' de 25 respondidas</strong>')+
  '<div id="map">'+s.ids.map((_,j)=>'<button class="'+(j===i?'here ':'')+(s.a[j]?'done':'')+'" onclick="go('+j+')">'+(j+1)+'</button>').join('')+'</div><article class="card"><p class="eyebrow">PREGUNTA '+(i+1)+' / 25 · TEMA '+q[0]+'</p><h2>'+q[1]+'</h2>'+
  s.orders[i].map((x,j)=>'<button '+(s.done?'disabled':'')+' class="option '+(s.done?(x===2?'correct':s.a[i]===x?'incorrect':''):s.a[i]===x?'selected':'')+'" onclick="pick('+j+')"><span class="option-letter">'+'ABCD'[j]+'</span><span>'+q[x]+'</span></button>').join('')+
  (s.done?'<div class="explanation"><strong>'+(s.a[i]===2?'Acierto':s.a[i]?'Fallo':'En blanco')+' · Correcta '+ 'ABCD'[s.orders[i].indexOf(2)]+'</strong><p>'+q[6]+'</p><small>'+q[7]+'</small></div>':'<button class="text-button" onclick="delete s.a[s.i];render()">Dejar en blanco</button>')+
@@ -57,5 +66,4 @@ function render(){
 function pick(j){if(!s.done){s.a[s.i]=s.orders[s.i][j];render()}}
 function go(i){s.i=i;render();window.scrollTo(0,0)}
 function finish(){if(confirm('¿Entregar con '+(25-Object.keys(s.a).length)+' preguntas en blanco?')){s.done=true;go(0)}}
-render()
-
+selectModel(Number(localStorage.getItem('religioso-modelo'))||1)
