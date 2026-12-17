@@ -62,7 +62,7 @@
     $('heading').textContent = second ? 'Segundo parcial' : 'Primer parcial';
     $('semester').textContent = (second ? 'Temas 5 a 8' : 'Temas 1 a 4') + ' · ' + group.length + ' preguntas';
     $('intro').textContent = second
-      ? 'El banco habitual tiene 171 preguntas. Las 34 que estaban en revisión ahora puntúan y se pueden practicar por separado.'
+      ? 'El banco habitual tiene 173 preguntas. Las 34 que estaban en revisión ahora puntúan y se pueden practicar por separado.'
       : 'Practica con las preguntas de los temas 1 a 4 y repasa los errores de este parcial.';
     $('adapted-link').hidden = !second || $('pool').value === 'review';
     $('bank-note').hidden = !second || $('pool').value !== 'review';
