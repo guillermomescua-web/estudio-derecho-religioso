@@ -73,7 +73,7 @@ const modelos=[
     [
       "6",
       "Una pareja celebra matrimonio islámico ante un dirigente habilitado. ¿Qué testigos exige el acuerdo de 1992?",
-      "Dos testigos adultos.",
+      "Al menos dos testigos mayores de edad.",
       "No se exigen testigos si está el Imán.",
       "Un testigo mayor de edad.",
       "Dos testigos, siempre que uno sea el representante de la comunidad.",
@@ -137,8 +137,8 @@ const modelos=[
       "Debe esperar a que su confesión firme un acuerdo de cooperación con el Estado.",
       "Solo puede recibir asistencia del personal del Arzobispado Castrense.",
       "Debe acreditar que su confesión tiene reconocido el notorio arraigo.",
-      "La disposición adicional octava contempla también a los demás militares profesionales. Para esta vía prevé ministros de entidades inscritas, sin imponer notorio arraigo, un acuerdo previo ni asistencia exclusivamente católica.",
-      "Apuntes, pág. 69. Ley 39/2007, DA 8.ª.4."
+      "El acuerdo con la FEREDE reconoce la asistencia religiosa evangélica en las Fuerzas Armadas. La iglesia designa al ministro y los mandos autorizan su actuación.",
+      "Ley 24/1992, art. 8. Apuntes, pág. 69."
     ],
     [
       "7",
@@ -316,7 +316,7 @@ const modelos=[
       "6",
       "¿Qué posibilidad ofrece el ordenamiento español a los budistas que cumplen los requisitos del artículo 60.2 CC?",
       "Pueden contraer matrimonio religioso con efectos civiles.",
-      "Todas las restantes son correctas.",
+      "Solo pueden celebrar matrimonios religiosos con efectos civiles fuera de España.",
       "Pueden contraer matrimonio, pero jamás con efectos civiles.",
       "No es necesario que contraigan matrimonio ante un ministro de culto.",
       "A las cuatro formas cubiertas por acuerdos se suman cinco por notorio arraigo. La comunidad bahá'í obtuvo ese reconocimiento en 2023 y se incorpora a la relación de budistas, ortodoxos, testigos de Jehová y mormones. La eficacia civil requiere cumplir las formalidades aplicables.",
@@ -538,7 +538,7 @@ const modelos=[
       "5",
       "Un contribuyente quiere destinar unilateralmente parte de su cuota tributaria a una ONG por pacifismo. ¿Se admite esa objeción fiscal?",
       "No, ha sido rechazada sistemáticamente por los Tribunales.",
-      "Sí, se puede derivar .dinero a fines sociales.",
+      "Sí, si destina la misma cantidad a una entidad benéfica.",
       "Solo para gastos militares.",
       "Sólo si se paga en especies.",
       "Los apuntes señalan que los tribunales españoles han rechazado el reconocimiento de la objeción fiscal y tampoco aceptan destinar alternativamente una parte de la cuota por decisión del contribuyente.",
@@ -557,7 +557,7 @@ const modelos=[
     [
       "5",
       "¿Qué tipo de información debe procurar la educación sexual escolar para respetar las convicciones familiares?",
-      "Exacta, precisa, objetiva y científica.",
+      "Objetiva, crítica y pluralista, sin adoctrinamiento.",
       "Ideológica y partidista.",
       "Solo religiosa.",
       "Según la opinión de los alumnos.",
@@ -630,7 +630,7 @@ const modelos=[
       "Se justifica por la especial sujeción a la que se encuentran sometidas las personas que han de recibirla",
       "La justificación capital es la naturaleza pública de los centros en los que se presta",
       "Se presta a todos los fieles de las confesiones con acuerdo de cooperación, con financiación estatal, en virtud del ppo de igualdad",
-      "Todas las anteriores son correctas.",
+      "Depende de que el solicitante pertenezca a la confesión mayoritaria del centro.",
       "El internamiento o la sujeción especial pueden impedir acudir al lugar de culto. Por eso se facilita el ejercicio de la libertad religiosa. Ni la mera titularidad pública ni una financiación idéntica explican por sí mismas la asistencia.",
       "Apuntes, págs. 65–66. LO 7/1980, art. 2.3."
     ],
@@ -819,22 +819,22 @@ const modelos=[
     [
       "6",
       "Respecto de la intervención en matrimonios con eficacia civil, ¿qué afirmación sobre los ministros de culto es correcta?",
-      "Deben inscribirse en el RER en aras a la eficacia civil de los matrimonios que celebren.",
-      "El Real Decreto 594/2015 no contempla de éstos en el RER.",
-      "Se inscriben en el RER si son católicos.",
-      "Solo se inscriben en el RER los de las confesiones que han firmado acuerdo de cooperación con el Estado.",
+      "Deben anotarse en el RER los habilitados para realizar actos religiosos con efectos civiles.",
+      "El RER solo registra entidades, nunca ministros de culto.",
+      "Solo deben anotarse si son católicos.",
+      "La anotación se limita a confesiones con acuerdo de cooperación.",
       "La anotación de ministros de culto en el Registro de Entidades Religiosas es en general facultativa. Resulta obligatoria para quienes están habilitados para realizar actos religiosos con efectos civiles, como los matrimonios.",
       "Apuntes, págs. 60, 63. RD 594/2015, art. 18.1."
     ],
     [
       "6",
-      "Según el Protocolo Final del Acuerdo de 1979, si los esposos no han promovido la inscripción, ¿en qué plazo debe el párroco transmitir el acta?",
+      "Según el Protocolo Final del Acuerdo de 1979, si la inscripción no se ha efectuado a instancia de los interesados, ¿en qué plazo debe el párroco transmitir el acta?",
       "5 días.",
       "24 horas.",
       "Un mes.",
       "No hay plazo.",
-      "Los apuntes indican que el párroco tiene cinco días para remitir al Registro Civil el acta de celebración del matrimonio canónico. Esa es la cifra de la opción marcada, no 24 horas o un mes.",
-      "Apuntes, página 60, después de la celebración canónica del PDF."
+      "El párroco del territorio donde se celebró el matrimonio transmite el acta en cinco días si aún no se ha efectuado la inscripción a instancia de los interesados.",
+      "Acuerdo sobre Asuntos Jurídicos de 1979, Protocolo Final, en relación con el art. VI.1."
     ],
     [
       "6",
@@ -869,7 +869,7 @@ const modelos=[
     [
       "6",
       "¿Qué efecto tiene la inscripción registral de un matrimonio religioso válido?",
-      "Tiene efectos declarativos pero no constitutivos.El matrimonio religioso es valido desde su celebración, no desde su inscripción.",
+      "Es declarativa. El matrimonio válido produce efectos civiles desde la celebración.",
       "Tiene efectos constitutivos pero no declarativos",
       "Es el momento a partir del cual los matrimonios religiosos adquieren eficacia en el ordenamiento jurídico español",
       "Ninguna es correcta",
@@ -999,11 +999,11 @@ const modelos=[
     [
       "8",
       "Un centro privado modifica su ideario una vez iniciado el curso. ¿Cuándo puede surtir efecto el cambio?",
-      "Como pronto, al finalizar el proceso de admisión del siguiente curso",
+      "Al finalizar el proceso de admisión y matriculación del curso siguiente, como pronto",
       "Al día siguiente de anunciarlo",
       "Al terminar la primera evaluación",
       "En la próxima reunión del claustro",
-      "El cambio debe comunicarse con antelación y respetar el plazo legal.",
+      "Deben haber terminado tanto la admisión como la matrícula del curso siguiente. También debe informarse con antelación suficiente a la comunidad educativa.",
       "LOE, art. 115.3"
     ]
   ]

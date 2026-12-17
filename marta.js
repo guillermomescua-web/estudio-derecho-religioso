@@ -21,6 +21,6 @@ window.QUESTION_DATA.push(
       {label:'4', text:'No tienen derecho a recibir clase de religión islámica a menos que sean 10 alumnos que la solicitan, pero del mismo nivel educativo.'}
     ],
     answer: 0,
-    explanation: {text:'La explicación de la foto suma 3 + 3 + 3 = 9 alumnos. Incluso agrupándolos, quedan por debajo de los diez que el ejercicio exige para la financiación pública. La pregunta distingue la financiación del profesor del derecho a recibir la enseñanza.', citation:'Fotos de Marta, pregunta 21 y explicación adjunta.'}
+    explanation: {text:'Hay dos grupos posibles en el mismo centro. Los seis alumnos de ESO pueden agruparse entre sí, pero los tres de Primaria pertenecen a otra etapa. Ningún grupo llega a diez. La foto atribuye el coste a la Comisión Islámica. La cláusula octava solo establece cuándo compensa el Estado la hora de clase, sin imponer por sí sola ese pago a la Comisión ni eliminar el derecho a solicitar enseñanza.', citation:'Fotos de Marta, pregunta 21. Convenio de 1996, cláusula octava (BOE-A-1996-9864).'}
   }
 );

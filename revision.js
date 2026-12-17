@@ -758,6 +758,7 @@ window.SECOND_REVIEW = {
     }
   },
   "pdf3-237": {
+    "explanation": {"text": "El párroco del territorio donde se celebró el matrimonio transmite el acta en cinco días si aún no se ha efectuado la inscripción a instancia de los interesados.", "citation": "Acuerdo sobre Asuntos Jurídicos de 1979, Protocolo Final, en relación con el art. VI.1."},
     "topic": 6
   },
   "pdf3-238": {
