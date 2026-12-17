@@ -44,9 +44,17 @@
   function show(id) { ['home', 'quiz', 'results'].forEach(x => $(x).hidden = x !== id); window.scrollTo(0, 0); }
   const topics = [...document.querySelectorAll('[data-topic]')];
   let partial = 'second', topic = 'all';
+  // Las ocho preguntas del PDF conservan su origen y su historial.
+  const martaIds = new Set([
+    'pdf2-004', 'pdf2-008', 'marta-010', 'pdf2-014', 'marta-021',
+    'pdf2-027', 'pdf2-028', 'pdf2-029', 'pdf2-030', 'pdf2-038'
+  ]);
+  const matchesSource = q => sourceSelect.value === 'Fotos de Marta'
+    ? martaIds.has(q.id)
+    : sourceSelect.value === 'all' || q.source === sourceSelect.value;
   const scoped = q => q.partial === partial &&
     (topic === 'all' || q.topic === Number(topic)) &&
-    (sourceSelect.value === 'all' || q.source === sourceSelect.value);
+    matchesSource(q);
   const inBank = q => partial === 'first' || $('pool').value === 'all' ||
     Boolean(q.updated) === ($('pool').value === 'review');
   const reviewList = () => questions.filter(q => scoped(q) && inBank(q) && state.errors[q.id] && validAnswer(q));
@@ -71,7 +79,7 @@
       : 'El repaso respeta el PDF elegido. Las preguntas ambiguas no puntúan ni generan errores.';
     for (const b of topics) {
       b.setAttribute('aria-pressed',String(b.dataset.topic === topic));
-      const pool = group.filter(q => b.dataset.topic === 'all' || q.topic === Number(b.dataset.topic));
+      const pool = group.filter(q => matchesSource(q) && (b.dataset.topic === 'all' || q.topic === Number(b.dataset.topic)));
       b.querySelector('small').textContent = pool.length + ' preguntas';
     }
     const scope = questions.filter(scoped);
@@ -85,7 +93,7 @@
     $('stat-pending').textContent = scope.length - answered;
     $('prior').hidden = !(legacy.correct || legacy.wrong);
     $('prior').textContent = 'Antes de la revisión se guardaron ' + legacy.correct + ' aciertos y ' + legacy.wrong + ' fallos globales. Las preguntas ya vistas se conservan. Los aciertos y fallos por tema se cuentan desde la actualización.';
-    $('stats-title').textContent = (topic === 'all' ? 'Tu progreso' : 'Progreso · tema ' + topic) + (sourceSelect.value === 'all' ? '' : ' · PDF elegido');
+    $('stats-title').textContent = (topic === 'all' ? 'Tu progreso' : 'Progreso · tema ' + topic) + (sourceSelect.value === 'all' ? '' : sourceSelect.value === 'Fotos de Marta' ? ' · Fotos de Marta' : ' · PDF elegido');
     const errors = reviewList().length;
     $('error-count').textContent = errors;
     $('start-review').disabled = !errors;
