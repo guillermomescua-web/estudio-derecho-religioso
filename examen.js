@@ -33,11 +33,12 @@ const original = `
 const view=document.querySelector('#view');
 let key,bank,s,model;
 function selectModel(m){
- model=m;bank=m===1?original:modelos[m-2];
+ model=m;bank=m===6?entrado:m===1?original:modelos[m-2];
  key='religioso-examen25-v1'+(m===1?'':'-'+m);
  s=JSON.parse(localStorage.getItem(key)||'null');
- document.querySelector('#models').innerHTML=[1,2,3,4,5].map(x=>'<button aria-pressed="'+(x===m)+'" onclick="selectModel('+x+')">Examen '+x+'</button>').join('');
- localStorage.setItem('religioso-modelo',m);render()
+ document.querySelector('#models').innerHTML=[6,1,2,3,4,5].map(x=>'<button aria-pressed="'+(x===m)+'" onclick="selectModel('+x+')">'+(x===6?'Examen que ha entrado':'Examen '+x)+'</button>').join('');
+ if(m!==6)localStorage.setItem('religioso-modelo',m);
+ history.replaceState(null,'',location.pathname+location.search+(m===6?'#entrado':''));render()
 }
 function score(h,n){return (Math.max(0,4*h-n)*10/75).toFixed(2).replace('.',',')}
 function mix(a){
@@ -51,14 +52,14 @@ function start(){
  ids.push(...mix(pool).slice(0,6+Number(t===extra)-ids.filter(i=>bank[i][0]===t).length))
  }
  if(model!==1)ids=bank.map((_,i)=>i);
- s={ids:mix(ids),orders:ids.map(()=>mix([2,3,4,5])),a:{},i:0,done:false};render()
+ s={ids:model===6?ids:mix(ids),orders:ids.map(()=>mix([2,3,4,5])),a:{},i:0,done:false};render()
 }
 function render(){
- if(!s){view.innerHTML='<section class="card"><p class="eyebrow">SEGUNDO PARCIAL · TEMAS 5–8</p><h1>Examen '+model+'</h1><p>25 preguntas de respuesta única. Casos y preguntas de teoría en orden aleatorio.</p><p>Puedes volver atrás y cambiar tus respuestas. Cada acierto suma 0,4 puntos. Se descuenta un tercio de acierto por fallo. Verás las soluciones al entregar.</p><button class="primary" onclick="start()">Comenzar examen</button><p class="muted">Se guarda en este navegador, aparte de tus estadísticas habituales.</p></section>';return}
+ if(!s){view.innerHTML='<section class="card"><p class="eyebrow">SEGUNDO PARCIAL · TEMAS 5–8</p><h1>'+(model===6?'Examen que ha entrado':'Examen '+model)+'</h1><p>'+(model===6?'Las 21 preguntas recordadas del examen, con opciones reconstruidas, y 4 preguntas extra de práctica.':'25 preguntas de respuesta única. Casos y preguntas de teoría en orden aleatorio.')+'</p><p>Puedes volver atrás y cambiar tus respuestas. Cada acierto suma 0,4 puntos. Se descuenta un tercio de acierto por fallo. Verás las soluciones al entregar.</p><button class="primary" onclick="start()">Comenzar examen</button><p class="muted">Se guarda en este navegador, aparte de tus estadísticas habituales.</p></section>';return}
  localStorage.setItem(key,JSON.stringify(s));
  const i=s.i,q=bank[s.ids[i]],n=Object.keys(s.a).length,hits=Object.values(s.a).filter(x=>x===2).length;
  view.innerHTML=(s.done?'<section class="card"><p class="eyebrow">NOTA FINAL</p><h1>'+score(hits,n)+' / 10</h1><p>'+hits+' aciertos · '+(n-hits)+' fallos · '+(25-n)+' en blanco</p><div class="actions"><button class="primary" onclick="start()">Volver a mezclar</button><button class="secondary" onclick="s.a={};s.i=0;s.done=false;render()">Repetir examen</button></div></section>':'<strong>'+n+' de 25 respondidas</strong>')+
- '<div id="map">'+s.ids.map((_,j)=>'<button class="'+(j===i?'here ':'')+(s.a[j]?'done':'')+'" onclick="go('+j+')">'+(j+1)+'</button>').join('')+'</div><article class="card"><p class="eyebrow">PREGUNTA '+(i+1)+' / 25 · TEMA '+q[0]+'</p><h2>'+q[1]+'</h2>'+
+ '<div id="map">'+s.ids.map((_,j)=>'<button class="'+(j===i?'here ':'')+(s.a[j]?'done':'')+'" onclick="go('+j+')">'+(j+1)+'</button>').join('')+'</div><article class="card"><p class="eyebrow">PREGUNTA '+(i+1)+' / 25'+(model===6&&i>=21?' · PRÁCTICA EXTRA':'')+' · TEMA '+q[0]+'</p><h2>'+q[1]+'</h2>'+
  s.orders[i].map((x,j)=>'<button '+(s.done?'disabled':'')+' class="option '+(s.done?(x===2?'correct':s.a[i]===x?'incorrect':''):s.a[i]===x?'selected':'')+'" onclick="pick('+j+')"><span class="option-letter">'+'ABCD'[j]+'</span><span>'+q[x]+'</span></button>').join('')+
  (s.done?'<div class="explanation"><strong>'+(s.a[i]===2?'Acierto':s.a[i]?'Fallo':'En blanco')+' · Correcta '+ 'ABCD'[s.orders[i].indexOf(2)]+'</strong><p>'+q[6]+'</p><small>'+q[7]+'</small></div>':'<button class="text-button" onclick="delete s.a[s.i];render()">Dejar en blanco</button>')+
  '<div class="actions">'+(i?'<button class="secondary" onclick="go(s.i-1)">Anterior</button>':'')+(i<24?'<button class="primary" onclick="go(s.i+1)">Siguiente</button>':'')+(!s.done?'<button class="secondary" onclick="finish()">Entregar examen</button>':'')+'</div></article>'
@@ -66,4 +67,4 @@ function render(){
 function pick(j){if(!s.done){s.a[s.i]=s.orders[s.i][j];render()}}
 function go(i){s.i=i;render();window.scrollTo(0,0)}
 function finish(){if(confirm('¿Entregar con '+(25-Object.keys(s.a).length)+' preguntas en blanco?')){s.done=true;go(0)}}
-selectModel(Number(localStorage.getItem('religioso-modelo'))||1)
+selectModel(location.hash==='#entrado'?6:Number(localStorage.getItem('religioso-modelo'))||1)
